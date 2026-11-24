@@ -175,10 +175,13 @@ final class Reservations {
     @ObservationIgnored private let store: ReservationStore
     @ObservationIgnored private let alarms: ReservationAlarms
     @ObservationIgnored private let now: () -> Date
+    /** 잠금화면 표시(Live Activity). 테스트에서는 없음. */
+    @ObservationIgnored private let display: ReservationLiveDisplay?
 
-    init(store: ReservationStore, alarms: ReservationAlarms, now: @escaping () -> Date = Date.init) {
+    init(store: ReservationStore, alarms: ReservationAlarms, display: ReservationLiveDisplay? = nil, now: @escaping () -> Date = Date.init) {
         self.store = store
         self.alarms = alarms
+        self.display = display
         self.now = now
         list = store.load()
     }
@@ -201,11 +204,13 @@ final class Reservations {
         )
         write(list.filter { $0.id != r.id } + [r])
         alarms.arm(r, now: now())
+        display?.show(r, now: now())
         return r
     }
 
     func delete(_ id: String) {
         alarms.cancel(id)
+        display?.hide(id)
         write(list.filter { $0.id != id })
     }
 
@@ -220,6 +225,7 @@ final class Reservations {
         }
         replace(r)
         alarms.arm(r, now: now())
+        if on { display?.show(r, now: now()) } else { display?.hide(id) }
     }
 
     func snooze(_ id: String) {

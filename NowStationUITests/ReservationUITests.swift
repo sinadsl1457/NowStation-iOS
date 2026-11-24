@@ -67,6 +67,41 @@ final class ReservationUITests: XCTestCase {
         snap(app, "7-삭제")
     }
 
+    /** 오늘 곧 나갈 예약을 저장하면 잠금화면·다이나믹 아일랜드에 남은 시간 카드가 뜬다. 홈 화면으로 나가 알림 센터에서 본다. */
+    func test_오늘_예약을_저장하면_잠금화면_카드가_뜬다() {
+        let app = XCUIApplication()
+        app.launchArguments += ["-skipLaunchIntro"]
+        app.launch()
+        addUIInterruptionMonitor(withDescription: "권한") { alert in
+            for label in ["허용", "Allow"] where alert.buttons[label].exists { alert.buttons[label].tap(); return true }
+            return false
+        }
+        pick(app, "태평")
+        pick(app, "야탑")
+        app.buttons["출발 예약"].tap()
+        XCTAssertTrue(app.staticTexts["출발 예약"].waitForExistence(timeout: 5))
+        app.buttons["저장"].tap()
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.05, dy: 0.06)).tap()
+        XCTAssertTrue(app.staticTexts["한 번 · 10분 전에 알려요"].waitForExistence(timeout: 10))
+
+        XCUIDevice.shared.press(.home)
+        snap(app, "8-아일랜드")
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.01)).press(forDuration: 0.1, thenDragTo: springboard.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.7)))
+        sleep(2)
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = "9-잠금화면-카드"
+        shot.lifetime = .keepAlways
+        add(shot)
+
+        // 치우기: 앱으로 돌아와 지운다(지우면 카드도 내려간다)
+        app.activate()
+        app.staticTexts["한 번 · 10분 전에 알려요"].tap()
+        XCTAssertTrue(app.staticTexts["예약 고치기"].waitForExistence(timeout: 5))
+        app.swipeUp()
+        app.buttons["예약 삭제"].tap()
+    }
+
     private func pick(_ app: XCUIApplication, _ name: String) {
         app.staticTexts["고르기"].firstMatch.tap()
         XCTAssertTrue(app.textFields.firstMatch.waitForExistence(timeout: 5))

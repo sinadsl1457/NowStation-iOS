@@ -117,3 +117,28 @@ final class LocalNotificationAlarmsTests: XCTestCase {
         XCTAssertEqual(s.minute, 23 * 60 + 55)
     }
 }
+
+@MainActor
+final class ReservationLiveDisplayTests: XCTestCase {
+    private let s = Station(name: "태평", lines: [])
+    private func at(_ h: Int, _ m: Int, day: Int = 24) -> Date {
+        Reservation.calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: h, minute: m))!
+    }
+    private func r(_ minute: Int, days: Set<Int> = [], date: String? = "2026-11-24") -> Reservation {
+        Reservation(id: "r", origin: s, destination: s, minuteOfDay: minute, days: days, date: date, leadMinutes: 10)
+    }
+
+    func test_오늘_8시간_안의_예약만_잠금화면에_띄운다() {
+        let now = at(7, 42)
+        XCTAssertEqual(LiveActivityReservationDisplay.departureToShow(r(490), now: now), at(8, 10))
+        XCTAssertNil(LiveActivityReservationDisplay.departureToShow(r(16 * 60), now: now), "8시간 넘게 남음")
+        XCTAssertNil(LiveActivityReservationDisplay.departureToShow(r(7 * 60), now: now), "이미 지남")
+        XCTAssertNil(LiveActivityReservationDisplay.departureToShow(r(490, date: "2026-11-25"), now: now), "내일 것")
+    }
+
+    func test_반복은_오늘이_고른_요일일_때만() {
+        let now = at(7, 42) // 화요일
+        XCTAssertEqual(LiveActivityReservationDisplay.departureToShow(r(600, days: [2], date: nil), now: now), at(10, 0))
+        XCTAssertNil(LiveActivityReservationDisplay.departureToShow(r(600, days: [3], date: nil), now: now))
+    }
+}
