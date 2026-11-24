@@ -51,6 +51,15 @@ struct LocalNotificationAlarms: ReservationAlarms {
     }
 
     func snooze(_ r: Reservation, at: Date, now: Date) {
+        center.add(snoozeRequest(r, at: at, now: now))
+    }
+
+    /** 알림 버튼으로 화면 없이 깨어났을 때: 등록이 끝날 때까지 기다린다. */
+    func snoozeNow(_ r: Reservation, at: Date, now: Date) async {
+        try? await center.add(snoozeRequest(r, at: at, now: now))
+    }
+
+    private func snoozeRequest(_ r: Reservation, at: Date, now: Date) -> UNNotificationRequest {
         // 다시 울릴 때 나갈 시각까지 남은 분(올림). 나갈 시각이 지났으면 "지금 출발할 시각"
         let cal = Reservation.calendar
         var departure = cal.startOfDay(for: at).addingTimeInterval(TimeInterval(r.minuteOfDay * 60))
@@ -58,7 +67,8 @@ struct LocalNotificationAlarms: ReservationAlarms {
         let minutes = Int((departure.timeIntervalSince(at) / 60).rounded(.up))
         let title = minutes > 0 ? "\(minutes)분 뒤 출발 예정이에요" : "지금 출발할 시각이에요"
         let interval = max(1, at.timeIntervalSince(now))
-        add("res.\(r.id).snooze", content(for: r, title: title), UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false))
+        return UNNotificationRequest(identifier: "res.\(r.id).snooze", content: content(for: r, title: title),
+                                     trigger: UNTimeIntervalNotificationTrigger(timeInterval: interval, repeats: false))
     }
 
     /** 요일(1=월…7=일)과 나갈 시각 → 알림이 울릴 애플 요일(1=일…7=토)과 분. 0:05 출발 10분 전이면 전날 23:55. */

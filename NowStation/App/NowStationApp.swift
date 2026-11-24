@@ -22,27 +22,15 @@ final class AppModel {
 @main
 struct NowStationApp: App {
     @UIApplicationDelegateAdaptor private var delegate: AppDelegate
-    @State private var model = AppModel()
+    /** 앱 모델은 AppDelegate가 갖는다: 알림 버튼으로 화면 없이 깨어날 때도 예약을 다뤄야 해서. */
+    private var model: AppModel { delegate.model }
     @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
             RootView(tracker: model.tracker, home: model.home, reservations: model.reservations, probe: model.probe, askPermissions: model.runner.requestPermissions)
                 // 처음 실행이면 가이드 마지막 장 버튼에서 묻는다(이유를 보여 준 뒤). 이미 본 사람은 전처럼 켤 때
-                .onAppear {
-                    if GuideStore.seen { model.runner.requestPermissions() }
-                    // 알림의 "탑승 시작"·"5분 뒤 다시". 알림을 눌러 앱이 새로 켜졌으면 미뤄 둔 것부터
-                    delegate.onReservationAction = { [model] action, id in
-                        switch action {
-                        case LocalNotificationAlarms.startAction:
-                            guard model.tracker.state == nil, let r = model.reservations.find(id) else { return }
-                            Task { await model.home.startRoute(origin: r.origin, destination: r.destination) }
-                        case LocalNotificationAlarms.snoozeAction:
-                            model.reservations.snooze(id)
-                        default: break
-                        }
-                    }
-                }
+                .onAppear { if GuideStore.seen { model.runner.requestPermissions() } }
         }
         // iOS는 알림이 울려도 앱을 깨우지 않는다 → 앞으로 올 때 지난 한 번짜리를 끄고 다시 건다
         .onChange(of: phase) { _, p in if p == .active { model.reservations.refresh() } }
@@ -99,15 +87,7 @@ struct RootView: View {
 
 /** 앱을 보고 있을 때도 내릴 역 알림이 배너·소리로 뜨게. */
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
-    /** 예약 알림 버튼 처리(화면이 뜬 뒤 앱이 넣는다). 그 전에 온 것은 [pending]에 두었다가 넘긴다. */
-    @MainActor var onReservationAction: ((String, String) -> Void)? {
-        didSet {
-            guard let handle = onReservationAction else { return }
-            pending.forEach { handle($0.0, $0.1) }
-            pending.removeAll()
-        }
-    }
-    @MainActor private var pending: [(String, String)] = []
+    @MainActor lazy var model = AppModel()
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
@@ -115,11 +95,23 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         return true
     }
 
+    /**
+     * 예약 알림 버튼. "5분 뒤 다시"는 앱을 열지 않아서 꺼져 있던 앱이 화면 없이 깨어난다 → 화면을 기다리지 않고 여기서
+     * 알림 등록이 끝날 때까지 기다린다(돌아가면 곧 다시 잠든다).
+     */
     @MainActor
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        guard let id = response.notification.request.content.userInfo[LocalNotificationAlarms.idKey] as? String else { return }
-        let action = response.actionIdentifier
-        if let handle = onReservationAction { handle(action, id) } else { pending.append((action, id)) }
+        guard let id = response.notification.request.content.userInfo[LocalNotificationAlarms.idKey] as? String,
+              let r = model.reservations.find(id) else { return }
+        switch response.actionIdentifier {
+        case LocalNotificationAlarms.startAction:
+            guard model.tracker.state == nil else { return }
+            await model.home.startRoute(origin: r.origin, destination: r.destination)
+        case LocalNotificationAlarms.snoozeAction:
+            let now = Date()
+            await LocalNotificationAlarms().snoozeNow(r, at: now.addingTimeInterval(TimeInterval(Reservation.snoozeMinutes * 60)), now: now)
+        default: break
+        }
     }
 
     /**
