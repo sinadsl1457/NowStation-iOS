@@ -4,7 +4,10 @@ import SwiftUI
 struct HomeView: View {
     @Bindable var vm: HomeViewModel
     var onShowGuide: () -> Void = {}
+    /** 출발 예약(없으면 예약 버튼·목록을 숨긴다: 화면 그리기 테스트). */
+    var reservations: Reservations?
     @State private var showSettings = false
+    @State private var editor: ReservationEditor?
     @Environment(\.launchIntro) private var intro
 
     var body: some View {
@@ -15,8 +18,11 @@ struct HomeView: View {
                 VStack(spacing: 0) {
                     Header(frame: f, onShowSettings: { showSettings = true }) { intro?.track = $0 }
                     VStack(alignment: .leading, spacing: 24) {
-                        HomeRouteCard(vm: vm)
+                        HomeRouteCard(vm: vm, onReserve: reservations.map { r in { openNew(r) } })
                         Group {
+                            if let reservations {
+                                ReservationList(reservations: reservations, today: Date()) { editor = ReservationEditor(edit: $0, reservations: reservations) }
+                            }
                             if vm.recent.isEmpty { HowItWorks() } else { RecentRoutes(vm: vm) }
                             if !vm.lines.isEmpty { SupportedLines(lines: vm.lines) }
                             // 공공데이터 이용 조건: 출처 표시
@@ -39,10 +45,20 @@ struct HomeView: View {
         .ignoresSafeArea(edges: .top)
         .fullScreenCover(isPresented: $vm.searching) { StationSearchView(vm: vm) }
         .sheet(isPresented: $showSettings) { SettingsView(onShowGuide: onShowGuide) }
+        .sheet(item: $editor) { e in
+            ReservationSheet(editor: e, today: Date()) { editor = nil }
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
         .alert(vm.message ?? "", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
             Button("확인", role: .cancel) {}
         }
         .task { await vm.load() }
+    }
+
+    private func openNew(_ reservations: Reservations) {
+        guard let o = vm.origin, let d = vm.destination else { return }
+        editor = ReservationEditor(new: o, d, reservations: reservations)
     }
 }
 
@@ -124,6 +140,8 @@ private struct TrackDecoration: View {
 
 struct HomeRouteCard: View {
     @Bindable var vm: HomeViewModel
+    /** 지금 칸의 경로로 출발 예약. nil이면 버튼을 숨긴다. */
+    var onReserve: (() -> Void)?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -150,16 +168,32 @@ struct HomeRouteCard: View {
                 Text("타는 역과 내릴 역이 같아요").font(.footnote).foregroundStyle(.red)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.leading, 26).padding(.top, 4)
             }
-            Button {
-                Task { await vm.start() }
-            } label: {
-                Label(vm.isStarting ? "시작하는 중…" : "탑승 시작", systemImage: "tram.fill")
-                    .font(.system(size: 17, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 54)
-                    .foregroundStyle(vm.canStart ? Color.white : Color.muted.opacity(0.6))
-                    .background(vm.canStart ? Color.brand : Color(hex: 0xE6E9EF), in: RoundedRectangle(cornerRadius: 14))
+            HStack(spacing: 10) {
+                Button {
+                    Task { await vm.start() }
+                } label: {
+                    Label(vm.isStarting ? "시작하는 중…" : "탑승 시작", systemImage: "tram.fill")
+                        .font(.system(size: 17, weight: .bold))
+                        .frame(maxWidth: .infinity, minHeight: 54)
+                        .foregroundStyle(vm.canStart ? Color.white : Color.muted.opacity(0.6))
+                        .background(vm.canStart ? Color.brand : Color(hex: 0xE6E9EF), in: RoundedRectangle(cornerRadius: 14))
+                }
+                .disabled(!vm.canStart)
+                if let onReserve {
+                    // 탑승 시작과 같은 조건에서만 누를 수 있다
+                    Button(action: onReserve) {
+                        VStack(spacing: 1) {
+                            Image(systemName: "alarm").font(.system(size: 20, weight: .semibold))
+                            Text("예약").font(.system(size: 11, weight: .bold))
+                        }
+                        .foregroundStyle(vm.canStart ? Color.brand : Color.muted.opacity(0.4))
+                        .frame(width: 64, height: 54)
+                        .overlay(RoundedRectangle(cornerRadius: 14).stroke(vm.canStart ? Color(hex: 0xC9D3EA) : Color.hairline, lineWidth: 1.5))
+                    }
+                    .disabled(!vm.canStart)
+                    .accessibilityLabel("출발 예약")
+                }
             }
-            .disabled(!vm.canStart)
             .padding(.top, 12)
         }
         .padding(.horizontal, 18).padding(.top, 8).padding(.bottom, 18)

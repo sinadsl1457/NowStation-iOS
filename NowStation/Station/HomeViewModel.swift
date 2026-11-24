@@ -91,6 +91,15 @@ final class HomeViewModel {
         destination = route.destination
     }
 
+    /** 예약 알림의 "탑승 시작": 그 경로를 칸에 채우고 바로 시작한다. */
+    func startRoute(origin: Station, destination: Station) async {
+        guard !isStarting else { return }
+        searching = false
+        self.origin = origin
+        self.destination = destination
+        await start()
+    }
+
     func start() async {
         guard let origin, canStart else { return }
         isStarting = true

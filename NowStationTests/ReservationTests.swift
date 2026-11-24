@@ -103,3 +103,17 @@ final class ReservationTests: XCTestCase {
                        "매주 화~토 오전 10:00에 나가요. 오전 9:50에 알려 드려요. 오늘부터 끌 때까지 계속돼요.")
     }
 }
+
+final class LocalNotificationAlarmsTests: XCTestCase {
+    func test_요일_알림은_애플_요일로_바꾸고_자정을_넘기면_전날로() {
+        // 화(2) 10:00, 10분 전 → 애플 요일 화=3, 9:50
+        XCTAssertEqual(LocalNotificationAlarms.alertSlot(day: 2, minuteOfDay: 600, lead: 10).weekday, 3)
+        XCTAssertEqual(LocalNotificationAlarms.alertSlot(day: 2, minuteOfDay: 600, lead: 10).minute, 590)
+        // 일(7) → 애플 1
+        XCTAssertEqual(LocalNotificationAlarms.alertSlot(day: 7, minuteOfDay: 600, lead: 10).weekday, 1)
+        // 월(1) 0:05 출발 10분 전 → 일요일(애플 1) 23:55
+        let s = LocalNotificationAlarms.alertSlot(day: 1, minuteOfDay: 5, lead: 10)
+        XCTAssertEqual(s.weekday, 1)
+        XCTAssertEqual(s.minute, 23 * 60 + 55)
+    }
+}

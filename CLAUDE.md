@@ -24,6 +24,7 @@ NowStation/
 ├ Station/   홈·역 검색·최근 경로. 상태는 HomeViewModel
 ├ Settings/  설정. 모두 앱 안에서: 알림 스위치(AlertSettings: 갈아타기·내릴 역·진동, RideRunner가 따름), 사용법 다시 보기, 문의하기(서버 POST /api/feedback), 개인정보처리방침(WKWebView, 서버 /privacy, 메일 링크는 문의하기로), 라이선스, 버전
 ├ Guide/     처음 실행 가이드 4장(+ 봤는지 저장). 홈과 따로 생기고 사라져서(처음 한 번·다시 보기) 따로 둠. 알림·위치 권한은 마지막 장 버튼에서 묻는다
+├ Schedule/  출발 예약(나갈 시각 전 알림, Android schedule/과 같은 규칙·문구). 앱에 하나인 Reservations가 목록과 로컬 알림을 함께 맞춘다. 반복은 요일마다 반복 알림 하나씩, 한 번짜리는 날짜 알림 하나(iOS는 "알람 및 리마인더" 권한이 없어 처음 저장할 때 알림 권한만 묻는다). 알림이 울려도 앱이 깨지 않아 지난 한 번짜리는 앱이 앞으로 올 때 끈다. 알림 버튼(탑승 시작·5분 뒤 다시)은 AppDelegate가 받아 앱에 넘긴다. 시계판은 입체 순환선(5분 단위)
 └ Ride/      진행 중인 탑승. 화면이 사라져도 계속돼야 해서 앱에 하나인 RideTracker가 갖는다
    ├ Motion/      가속도 → 출발·도착 사건(순수 Swift, 합성 신호로 테스트)
    └ Background/  RideRunner: 깨어 있기, 센서, 5초 갱신, Live Activity, 내릴 역 알림(Android 포그라운드 서비스 자리)
@@ -36,7 +37,7 @@ NowStationWidget/ 잠금화면·다이나믹 아일랜드 그리기만
 
 ## 확인
 - 단위: `xcodebuild test -scheme NowStation -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -only-testing:NowStationTests`
-- 화면 흐름(실제 서버): `-only-testing:NowStationUITests`. 단계별 스크린숏은 결과 번들 첨부
+- 화면 흐름(실제 서버): `-only-testing:NowStationUITests`. 예약은 `ReservationUITests`(앞선 실행의 탑승·예약을 먼저 치운다). 단계별 스크린숏은 결과 번들 첨부
 - 폰 설치: `xcodebuild ... -destination 'id=<폰 UDID>' -allowProvisioningUpdates build` → `xcrun devicectl device install app`
 
 ## 작업 방식

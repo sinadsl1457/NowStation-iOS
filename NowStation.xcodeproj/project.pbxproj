@@ -11,10 +11,13 @@
 		01E51A1EBA11FA22D8F60214 /* RideTrackerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD9CF8586E24C2A42AF0E2D7 /* RideTrackerTests.swift */; };
 		040920612EB89A1ADF09706E /* RideScreenRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9078D18D44D1656584BADBC /* RideScreenRenderTests.swift */; };
 		0E340B4DC7021DA62D97773F /* RideTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C39AE56EF25A28C7053D00 /* RideTracker.swift */; };
+		0FD7B22D85283D816E08A8AB /* ReservationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1481A6103F6E2AFCB8CB4A7 /* ReservationEditor.swift */; };
+		169E11B82E8877F381D86A47 /* ReservationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A777BA706B22680141E927F5 /* ReservationSheet.swift */; };
 		2351249B090F191B470D1422 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 69E13FA465756E19953AAE80 /* Assets.xcassets */; };
 		26FA5FC3E33337A703797AED /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDB0EE34E99A4D3A69036EA /* HomeView.swift */; };
 		282D2E531418204E6C481DB2 /* ScreenshotUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8732ADD0532FE301A8879F59 /* ScreenshotUITests.swift */; };
 		296B093FA6AA8BA80D74F663 /* StationSearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8EAC0BB0AE55758969FC0A82 /* StationSearchView.swift */; };
+		2A7A42658AE40E59D351E5C4 /* TimeDial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15C398F72D0E1094B7F759BF /* TimeDial.swift */; };
 		351F225899C575DD3AC65EBA /* RideRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36B5D2EEA109642CC5ED98E7 /* RideRunner.swift */; };
 		353BF25CB710DA6DB039C880 /* AlertSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01749776B48BF5B74C8C9C9B /* AlertSettings.swift */; };
 		3732F0A0149221BACDC0AA95 /* HomeViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E22EA8A0120E6DA3A20DEBDE /* HomeViewModel.swift */; };
@@ -25,6 +28,7 @@
 		59824F54E6E27594305160A7 /* Ride.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED74B6D0EBE16A23344FB4C2 /* Ride.swift */; };
 		59A56111CC75F82ECE15F786 /* APIClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 18B2EE971D653D8DA0E35FC1 /* APIClient.swift */; };
 		631D678B2004108CE219D2EC /* SettingsUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E2AB2783EF7DCFA4BC0B35D /* SettingsUITests.swift */; };
+		63A4336C601CF23770BEFC81 /* ReservationUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 403E6D449B6D9A77C56F37CB /* ReservationUITests.swift */; };
 		64A3330F07C678FD5AE62CF2 /* RideScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32AD9C2E5A747FF957A17676 /* RideScreen.swift */; };
 		66E73165C9B1169C6AE2A598 /* ReservationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7840ED1020F8D9D8AC6EAF5 /* ReservationTests.swift */; };
 		7E16A4CB32AC837CEDDD4771 /* SearchCancelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D973AA69CFE7F4279E14E36B /* SearchCancelTests.swift */; };
@@ -34,6 +38,7 @@
 		88B11361D73B1E64A25CE77E /* GuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF22E6C3E223160C2FE50465 /* GuideView.swift */; };
 		98FB7A527A5A98C798A17F80 /* MotionDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = E18E6FEB81DAC9390F16DCDB /* MotionDetector.swift */; };
 		A319DF87BEAF67C5881E529E /* NowStationApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B933E62CE10224DAA8A6CE35 /* NowStationApp.swift */; };
+		A9774284AD39EC4CE282A1AD /* LocalNotificationAlarms.swift in Sources */ = {isa = PBXBuildFile; fileRef = E83FD8E452D42034C3FB3E08 /* LocalNotificationAlarms.swift */; };
 		B63ECBBFE01C8AEC6C59E0BC /* RideTexts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17755099C48B3946BF625DA5 /* RideTexts.swift */; };
 		BBA96EC713273DDAE871DFDE /* RideActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 001ABF49647143E62532774F /* RideActivityAttributes.swift */; };
 		BF0DF56B08551030B15D21E3 /* Station.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221D4152DB91D340DFC7A130 /* Station.swift */; };
@@ -89,6 +94,7 @@
 		020B872E18A33A5093B6E981 /* LineChipRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LineChipRenderTests.swift; sourceTree = "<group>"; };
 		0393F0E45879E39B614578D3 /* SensorDriftProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorDriftProbe.swift; sourceTree = "<group>"; };
 		1179BBA9A84B569D8504F531 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		15C398F72D0E1094B7F759BF /* TimeDial.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeDial.swift; sourceTree = "<group>"; };
 		17755099C48B3946BF625DA5 /* RideTexts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideTexts.swift; sourceTree = "<group>"; };
 		18B2EE971D653D8DA0E35FC1 /* APIClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = APIClient.swift; sourceTree = "<group>"; };
 		20C39AE56EF25A28C7053D00 /* RideTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideTracker.swift; sourceTree = "<group>"; };
@@ -97,6 +103,7 @@
 		2FC0ED1A7D6E3B2442F751BF /* Reservation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reservation.swift; sourceTree = "<group>"; };
 		32AD9C2E5A747FF957A17676 /* RideScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideScreen.swift; sourceTree = "<group>"; };
 		36B5D2EEA109642CC5ED98E7 /* RideRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideRunner.swift; sourceTree = "<group>"; };
+		403E6D449B6D9A77C56F37CB /* ReservationUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationUITests.swift; sourceTree = "<group>"; };
 		4669C85DCA27A45C81613DC8 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = App.xcconfig; sourceTree = "<group>"; };
 		64120F34564FC4E30F1BBAE1 /* NowStationWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = NowStationWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		663147FC2C46F6AE0755F1E1 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
@@ -107,8 +114,10 @@
 		8A3E65AB4B7573831F2C96E2 /* GuideUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideUITests.swift; sourceTree = "<group>"; };
 		8EAC0BB0AE55758969FC0A82 /* StationSearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StationSearchView.swift; sourceTree = "<group>"; };
 		8FDB0EE34E99A4D3A69036EA /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A1481A6103F6E2AFCB8CB4A7 /* ReservationEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationEditor.swift; sourceTree = "<group>"; };
 		A26C6E3F32AA069FCA578C0D /* SensorClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorClock.swift; sourceTree = "<group>"; };
 		A2A6490E1B6844831DCDA3C1 /* RideFlowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideFlowUITests.swift; sourceTree = "<group>"; };
+		A777BA706B22680141E927F5 /* ReservationSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationSheet.swift; sourceTree = "<group>"; };
 		A9078D18D44D1656584BADBC /* RideScreenRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideScreenRenderTests.swift; sourceTree = "<group>"; };
 		AD9CF8586E24C2A42AF0E2D7 /* RideTrackerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RideTrackerTests.swift; sourceTree = "<group>"; };
 		B933E62CE10224DAA8A6CE35 /* NowStationApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowStationApp.swift; sourceTree = "<group>"; };
@@ -120,6 +129,7 @@
 		E1AF08DF07AFFDD98C2517C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E22EA8A0120E6DA3A20DEBDE /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
 		E3245574BCC0F2C91B5E5EEC /* SensorClockTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SensorClockTests.swift; sourceTree = "<group>"; };
+		E83FD8E452D42034C3FB3E08 /* LocalNotificationAlarms.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalNotificationAlarms.swift; sourceTree = "<group>"; };
 		ED74B6D0EBE16A23344FB4C2 /* Ride.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Ride.swift; sourceTree = "<group>"; };
 		EF22E6C3E223160C2FE50465 /* GuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideView.swift; sourceTree = "<group>"; };
 		F7840ED1020F8D9D8AC6EAF5 /* ReservationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationTests.swift; sourceTree = "<group>"; };
@@ -220,7 +230,11 @@
 		766A5D2506257A73D2EFD7B5 /* Schedule */ = {
 			isa = PBXGroup;
 			children = (
+				E83FD8E452D42034C3FB3E08 /* LocalNotificationAlarms.swift */,
 				2FC0ED1A7D6E3B2442F751BF /* Reservation.swift */,
+				A1481A6103F6E2AFCB8CB4A7 /* ReservationEditor.swift */,
+				A777BA706B22680141E927F5 /* ReservationSheet.swift */,
+				15C398F72D0E1094B7F759BF /* TimeDial.swift */,
 			);
 			path = Schedule;
 			sourceTree = "<group>";
@@ -237,6 +251,7 @@
 			isa = PBXGroup;
 			children = (
 				8A3E65AB4B7573831F2C96E2 /* GuideUITests.swift */,
+				403E6D449B6D9A77C56F37CB /* ReservationUITests.swift */,
 				A2A6490E1B6844831DCDA3C1 /* RideFlowUITests.swift */,
 				8732ADD0532FE301A8879F59 /* ScreenshotUITests.swift */,
 				2E2AB2783EF7DCFA4BC0B35D /* SettingsUITests.swift */,
@@ -444,6 +459,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				38CF6508F59AE1C67699C7E8 /* GuideUITests.swift in Sources */,
+				63A4336C601CF23770BEFC81 /* ReservationUITests.swift in Sources */,
 				01C800F87B4FC7AE3EC29D5F /* RideFlowUITests.swift in Sources */,
 				282D2E531418204E6C481DB2 /* ScreenshotUITests.swift in Sources */,
 				631D678B2004108CE219D2EC /* SettingsUITests.swift in Sources */,
@@ -459,9 +475,12 @@
 				88B11361D73B1E64A25CE77E /* GuideView.swift in Sources */,
 				26FA5FC3E33337A703797AED /* HomeView.swift in Sources */,
 				3732F0A0149221BACDC0AA95 /* HomeViewModel.swift in Sources */,
+				A9774284AD39EC4CE282A1AD /* LocalNotificationAlarms.swift in Sources */,
 				98FB7A527A5A98C798A17F80 /* MotionDetector.swift in Sources */,
 				A319DF87BEAF67C5881E529E /* NowStationApp.swift in Sources */,
 				8102EFDCCB1D45CAE99559D6 /* Reservation.swift in Sources */,
+				0FD7B22D85283D816E08A8AB /* ReservationEditor.swift in Sources */,
+				169E11B82E8877F381D86A47 /* ReservationSheet.swift in Sources */,
 				59824F54E6E27594305160A7 /* Ride.swift in Sources */,
 				BBA96EC713273DDAE871DFDE /* RideActivityAttributes.swift in Sources */,
 				351F225899C575DD3AC65EBA /* RideRunner.swift in Sources */,
@@ -474,6 +493,7 @@
 				BF0DF56B08551030B15D21E3 /* Station.swift in Sources */,
 				296B093FA6AA8BA80D74F663 /* StationSearchView.swift in Sources */,
 				E9862B45F7C8E049568BA4F6 /* Theme.swift in Sources */,
+				2A7A42658AE40E59D351E5C4 /* TimeDial.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
