@@ -6,7 +6,6 @@ import WidgetKit
 struct NowStationWidgetBundle: WidgetBundle {
     var body: some Widget {
         RideLiveActivity()
-        ReservationLiveActivity()
     }
 }
 

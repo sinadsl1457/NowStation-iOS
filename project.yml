@@ -48,10 +48,6 @@ targets:
         NSLocationWhenInUseUsageDescription: 화면을 꺼도 탑승을 계속 따라가려면 필요해요. 위치 값은 쓰지 않아요.
         NSMotionUsageDescription: 열차가 출발하고 멈추는 순간을 폰 움직임으로 알아내요.
         NSSupportsLiveActivities: true
-        # 잠금화면 예약 카드의 "탑승 시작" 링크
-        CFBundleURLTypes:
-          - CFBundleURLName: com.taektoy.nowstation
-            CFBundleURLSchemes: [nowstation]
     dependencies:
       - target: NowStationWidget
   NowStationWidget:

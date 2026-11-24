@@ -8,7 +8,7 @@ final class AppModel {
     let tracker: RideTracker
     let runner: RideRunner
     let home: HomeViewModel
-    let reservations = Reservations(store: DefaultsReservationStore(), alarms: LocalNotificationAlarms(), display: LiveActivityReservationDisplay())
+    let reservations = Reservations(store: DefaultsReservationStore(), alarms: LocalNotificationAlarms())
     let probe = SensorDriftProbe()
 
     init() {
@@ -16,22 +16,6 @@ final class AppModel {
         tracker = RideTracker(repository: RemoteRideRepository(api: api))
         runner = RideRunner(tracker: tracker, probe: probe)
         home = HomeViewModel(stations: RemoteStationRepository(api: api), tracker: tracker, recentStore: DefaultsRecentRouteStore())
-    }
-
-    /** 예약의 "탑승 시작"(알림 버튼·잠금화면 카드): 그 경로로 바로 시작하고 예약 카드는 내린다(탑승 카드가 대신 뜬다). */
-    func startReserved(_ id: String) async {
-        guard tracker.state == nil, let r = reservations.find(id) else { return }
-        LiveActivityReservationDisplay().hide(id)
-        await home.startRoute(origin: r.origin, destination: r.destination)
-    }
-
-    /** 잠금화면 카드의 "예약 취소"(한 번짜리는 예약을 끈다) / "닫기"(반복은 오늘 카드만). */
-    func closeReserved(_ id: String) {
-        if let r = reservations.find(id), !r.repeats {
-            reservations.setEnabled(id, false)
-        } else {
-            LiveActivityReservationDisplay().hide(id)
-        }
     }
 }
 
@@ -47,11 +31,6 @@ struct NowStationApp: App {
             RootView(tracker: model.tracker, home: model.home, reservations: model.reservations, probe: model.probe, askPermissions: model.runner.requestPermissions)
                 // 처음 실행이면 가이드 마지막 장 버튼에서 묻는다(이유를 보여 준 뒤). 이미 본 사람은 전처럼 켤 때
                 .onAppear { if GuideStore.seen { model.runner.requestPermissions() } }
-                // 잠금화면 예약 카드의 "탑승 시작"(nowstation://reservation/start/<id>)
-                .onOpenURL { url in
-                    guard url.host() == "reservation", url.pathComponents.dropFirst().first == "start", let id = url.pathComponents.last else { return }
-                    Task { await model.startReserved(id) }
-                }
         }
         // iOS는 알림이 울려도 앱을 깨우지 않는다 → 앞으로 올 때 지난 한 번짜리를 끄고 다시 건다
         .onChange(of: phase) { _, p in if p == .active { model.reservations.refresh() } }
@@ -113,8 +92,6 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
         LocalNotificationAlarms.registerCategory()
-        // 잠금화면 예약 카드의 닫기 버튼은 앱이 꺼져 있으면 화면 없이 깨어나 여기로 온다
-        ReservationActivityAction.close = { [weak self] id in self?.model.closeReserved(id) }
         return true
     }
 
@@ -128,7 +105,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
               let r = model.reservations.find(id) else { return }
         switch response.actionIdentifier {
         case LocalNotificationAlarms.startAction:
-            await model.startReserved(r.id)
+            guard model.tracker.state == nil else { return }
+            await model.home.startRoute(origin: r.origin, destination: r.destination)
         case LocalNotificationAlarms.snoozeAction:
             let now = Date()
             await LocalNotificationAlarms().snoozeNow(r, at: now.addingTimeInterval(TimeInterval(Reservation.snoozeMinutes * 60)), now: now)
