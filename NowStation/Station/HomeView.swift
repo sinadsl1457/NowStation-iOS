@@ -8,9 +8,37 @@ struct HomeView: View {
     var reservations: Reservations?
     @State private var showSettings = false
     @State private var editor: ReservationEditor?
+    @State private var showAllReservations = false
     @Environment(\.launchIntro) private var intro
 
     var body: some View {
+        // 전체 예약 목록만 옆에서 밀려 들어오게(iOS 기본 push, 왼쪽 끝을 밀면 뒤로). 홈은 자기 머리를 그려서 막대를 숨긴다
+        NavigationStack {
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationTitle("홈") // 전체 목록의 뒤로 버튼 글자
+                .navigationDestination(isPresented: $showAllReservations) {
+                    if let reservations {
+                        ReservationListView(reservations: reservations) { editor = ReservationEditor(edit: $0, reservations: reservations) }
+                    }
+                }
+        }
+        // 밝은 바탕인 전체 목록이 열려 있는 동안 앱 맨 위가 밝은 모드로 바꾸게 알린다(제목·상태 표시줄 글자가 흰색이 되지 않게)
+        .preference(key: LightChromeKey.self, value: showAllReservations)
+        .fullScreenCover(isPresented: $vm.searching) { StationSearchView(vm: vm) }
+        .sheet(isPresented: $showSettings) { SettingsView(onShowGuide: onShowGuide) }
+        .sheet(item: $editor) { e in
+            ReservationSheet(editor: e, today: Date()) { editor = nil }
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+        .alert(vm.message ?? "", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
+            Button("확인", role: .cancel) {}
+        }
+        .task { await vm.load() }
+    }
+
+    private var content: some View {
         // 첫 실행 애니메이션 동안만 매 화면 갱신마다 다시 그린다
         TimelineView(.animation(paused: intro == nil)) { timeline in
             let f = intro.map { LaunchIntro.Frame(t: $0.time(timeline.date)) }
@@ -21,7 +49,7 @@ struct HomeView: View {
                         HomeRouteCard(vm: vm, onReserve: reservations.map { r in { openNew(r) } })
                         Group {
                             if let reservations {
-                                ReservationList(reservations: reservations, today: Date()) { editor = ReservationEditor(edit: $0, reservations: reservations) }
+                                ReservationList(reservations: reservations, today: Date(), onEdit: { editor = ReservationEditor(edit: $0, reservations: reservations) }, onShowAll: { showAllReservations = true })
                             }
                             if vm.recent.isEmpty { HowItWorks() } else { RecentRoutes(vm: vm) }
                             if !vm.lines.isEmpty { SupportedLines(lines: vm.lines) }
@@ -43,17 +71,6 @@ struct HomeView: View {
         }
         .background(Color.ground)
         .ignoresSafeArea(edges: .top)
-        .fullScreenCover(isPresented: $vm.searching) { StationSearchView(vm: vm) }
-        .sheet(isPresented: $showSettings) { SettingsView(onShowGuide: onShowGuide) }
-        .sheet(item: $editor) { e in
-            ReservationSheet(editor: e, today: Date()) { editor = nil }
-                .presentationDetents([.large])
-                .presentationDragIndicator(.visible)
-        }
-        .alert(vm.message ?? "", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
-            Button("확인", role: .cancel) {}
-        }
-        .task { await vm.load() }
     }
 
     private func openNew(_ reservations: Reservations) {
@@ -409,4 +426,13 @@ struct LaunchOverlay: View {
         ctx.stroke(circle(c, outer - ring / 2), with: .color(.white.opacity(alpha * lerp(1, 0.25, m))), lineWidth: ring)
         ctx.fill(circle(c, lerp(4.5 * u, 10, m)), with: .color(.white.opacity(alpha)))
     }
+}
+
+/**
+ * 홈 안에서 밀려 들어온 밝은 화면(전체 예약 목록)이 떠 있는지. 앱 맨 위의 preferredColorScheme이 안쪽 화면의 것보다 우선해서
+ * (시트가 아닌 push 화면은 따로 정할 수 없음) 안쪽이 신호만 올리고 RootView가 색 모드를 고른다.
+ */
+struct LightChromeKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }

@@ -45,6 +45,8 @@ struct RootView: View {
     var askPermissions: () -> Void = {}
     // 첫 실행 애니메이션: 앱을 새로 켤 때 홈에서만. UI 테스트는 덮개가 첫 탭을 가져가지 않게 애니메이션·가이드를 끈다
     @State private var intro = LaunchIntro()
+    /** 홈 위에 밝은 화면(전체 예약 목록)이 떠 있는지. HomeView가 LightChromeKey로 알린다. */
+    @State private var homeLight = false
     private let skipIntro = ProcessInfo.processInfo.arguments.contains("-skipLaunchIntro")
     // UI 테스트(-skipLaunchIntro)는 처음 실행 가이드만 건너뛰고, 설정의 "사용법 다시 보기"로는 연다
     @State private var showGuide = !GuideStore.seen && !ProcessInfo.processInfo.arguments.contains("-skipLaunchIntro")
@@ -75,8 +77,9 @@ struct RootView: View {
                 .animation(.easeOut(duration: 0.4), value: running)
             }
         }
-        // 파란 화면(홈 머리 영역, 내릴 준비)에서는 상태 표시줄 글자를 흰색으로. 화면 색은 모두 직접 정해 두었다
-        .preferredColorScheme(tracker.state.map { $0.view.prepareToAlight ? .dark : .light } ?? .dark)
+        // 파란 화면(홈 머리 영역, 내릴 준비)에서는 상태 표시줄 글자를 흰색으로. 홈 위에 밀려 들어온 밝은 화면(전체 예약)은 밝게. 화면 색은 모두 직접 정해 두었다
+        .preferredColorScheme(tracker.state.map { $0.view.prepareToAlight ? .dark : .light } ?? (homeLight ? .light : .dark))
+        .onPreferenceChange(LightChromeKey.self) { homeLight = $0 }
         .alert("탑승 정보를 잃었어요", isPresented: Binding(get: { tracker.lostNotice }, set: { tracker.lostNotice = $0 })) {
             Button("확인", role: .cancel) {}
         } message: {

@@ -12,6 +12,7 @@
 		040920612EB89A1ADF09706E /* RideScreenRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9078D18D44D1656584BADBC /* RideScreenRenderTests.swift */; };
 		0E340B4DC7021DA62D97773F /* RideTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20C39AE56EF25A28C7053D00 /* RideTracker.swift */; };
 		0FD7B22D85283D816E08A8AB /* ReservationEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1481A6103F6E2AFCB8CB4A7 /* ReservationEditor.swift */; };
+		16790481BD311922EB092631 /* ReservationListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E170F22269C76DA5A693DE0E /* ReservationListView.swift */; };
 		169E11B82E8877F381D86A47 /* ReservationSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A777BA706B22680141E927F5 /* ReservationSheet.swift */; };
 		2351249B090F191B470D1422 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 69E13FA465756E19953AAE80 /* Assets.xcassets */; };
 		26FA5FC3E33337A703797AED /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FDB0EE34E99A4D3A69036EA /* HomeView.swift */; };
@@ -125,6 +126,7 @@
 		D49BBB646C4E1993E3667400 /* NowStation.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = NowStation.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		D973AA69CFE7F4279E14E36B /* SearchCancelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchCancelTests.swift; sourceTree = "<group>"; };
 		D99314D39BEFD80984F67B90 /* NowStationUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NowStationUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		E170F22269C76DA5A693DE0E /* ReservationListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReservationListView.swift; sourceTree = "<group>"; };
 		E18E6FEB81DAC9390F16DCDB /* MotionDetector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionDetector.swift; sourceTree = "<group>"; };
 		E1AF08DF07AFFDD98C2517C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		E22EA8A0120E6DA3A20DEBDE /* HomeViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeViewModel.swift; sourceTree = "<group>"; };
@@ -233,6 +235,7 @@
 				E83FD8E452D42034C3FB3E08 /* LocalNotificationAlarms.swift */,
 				2FC0ED1A7D6E3B2442F751BF /* Reservation.swift */,
 				A1481A6103F6E2AFCB8CB4A7 /* ReservationEditor.swift */,
+				E170F22269C76DA5A693DE0E /* ReservationListView.swift */,
 				A777BA706B22680141E927F5 /* ReservationSheet.swift */,
 				15C398F72D0E1094B7F759BF /* TimeDial.swift */,
 			);
@@ -480,6 +483,7 @@
 				A319DF87BEAF67C5881E529E /* NowStationApp.swift in Sources */,
 				8102EFDCCB1D45CAE99559D6 /* Reservation.swift in Sources */,
 				0FD7B22D85283D816E08A8AB /* ReservationEditor.swift in Sources */,
+				16790481BD311922EB092631 /* ReservationListView.swift in Sources */,
 				169E11B82E8877F381D86A47 /* ReservationSheet.swift in Sources */,
 				59824F54E6E27594305160A7 /* Ride.swift in Sources */,
 				BBA96EC713273DDAE871DFDE /* RideActivityAttributes.swift in Sources */,
