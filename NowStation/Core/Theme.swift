@@ -18,10 +18,11 @@ extension Color {
         )
     }
 
-    /** 노선 색. 서버가 주는 표시 이름(2호선, 수인분당선, 신분당선)으로 고른다. */
+    /** 노선 색. 서버가 주는 표시 이름(2호선, 3호선, 수인분당선, 신분당선)으로 고른다. */
     static func line(_ name: String?) -> Color {
         switch name {
         case "2호선": return Color(hex: 0x00A84D)
+        case "3호선": return Color(hex: 0xEF7C1C)
         case "수인분당선": return Color(hex: 0xF5A200)
         case "신분당선": return Color(hex: 0xD4003B)
         default: return .muted
