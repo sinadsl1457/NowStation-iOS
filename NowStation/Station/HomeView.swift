@@ -324,7 +324,8 @@ private struct SupportedLines: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             SectionTitle(text: "지원하는 노선")
-            HStack(spacing: 8) {
+            // 넘치면 다음 줄로(Android FlowRow와 같음). 한 줄 HStack은 3호선이 더해져 4개가 되자 화면보다 넓어져 홈 전체의 양옆 여백을 밀어냈다
+            FlowLayout(spacing: 8) {
                 ForEach(lines, id: \.self) { line in
                     HStack(spacing: 8) {
                         LineBadge(line: line, size: 22).accessibilityHidden(true)
@@ -337,6 +338,50 @@ private struct SupportedLines: View {
                 }
             }
         }
+    }
+}
+
+/** 왼쪽부터 채우고 넘치면 다음 줄로. 칩 하나는 자기 크기 그대로. */
+struct FlowLayout: Layout {
+    var spacing: CGFloat
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let rows = rows(width: proposal.width ?? .infinity, subviews)
+        let width = rows.map { $0.width }.max() ?? 0
+        let height = rows.map { $0.height }.reduce(0, +) + spacing * CGFloat(max(rows.count - 1, 0))
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var y = bounds.minY
+        for row in rows(width: bounds.width, subviews) {
+            var x = bounds.minX
+            for i in row.items {
+                let size = subviews[i].sizeThatFits(.unspecified)
+                subviews[i].place(at: CGPoint(x: x, y: y + (row.height - size.height) / 2), proposal: ProposedViewSize(size))
+                x += size.width + spacing
+            }
+            y += row.height + spacing
+        }
+    }
+
+    private struct Row { var items: [Int] = []; var width: CGFloat = 0; var height: CGFloat = 0 }
+
+    private func rows(width: CGFloat, _ subviews: Subviews) -> [Row] {
+        var rows: [Row] = [Row()]
+        for i in subviews.indices {
+            let size = subviews[i].sizeThatFits(.unspecified)
+            let needed = rows[rows.count - 1].items.isEmpty ? size.width : rows[rows.count - 1].width + spacing + size.width
+            if needed > width && !rows[rows.count - 1].items.isEmpty {
+                rows.append(Row())
+            }
+            var r = rows[rows.count - 1]
+            r.width = r.items.isEmpty ? size.width : r.width + spacing + size.width
+            r.height = max(r.height, size.height)
+            r.items.append(i)
+            rows[rows.count - 1] = r
+        }
+        return rows
     }
 }
 
