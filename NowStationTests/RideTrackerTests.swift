@@ -168,5 +168,10 @@ final class StationNoticeTests: XCTestCase {
         XCTAssertFalse(ActiveRide.stationPassed(before: ride(.stale, nil), after: ride(.moving, "서울숲")), "위치를 모르다가 다시 찾음")
         XCTAssertFalse(ActiveRide.stationPassed(before: nil, after: ride(.moving, "서울숲")), "탑승 시작")
         XCTAssertFalse(ActiveRide.stationPassed(before: ride(.atStation, "선릉", id: "r1"), after: ride(.moving, "역삼", id: "r2")), "새 탑승")
+        // 골라 둔 열차가 타는 역·갈아탈 역으로 다가오는 중: 사람은 아직 승강장에 있다(에뮬레이터 재생에서 "이번 역 태평"이 탑승 전에 떴다)
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.atStation, "가천대"), after: ride(.moving, "태평")), "타는 역으로 다가오는 열차")
+        let legs = [RideLeg(line: "수인분당선", from: "태평", to: "왕십리"), RideLeg(line: "2호선", from: "왕십리", to: "홍대입구")]
+        func withLegs(_ r: ActiveRide) -> ActiveRide { var r = r; r.view.legs = legs; return r }
+        XCTAssertFalse(ActiveRide.stationPassed(before: withLegs(ride(.atStation, "상왕십리")), after: withLegs(ride(.moving, "왕십리"))), "갈아탈 역으로 다가오는 다음 구간 열차")
     }
 }
