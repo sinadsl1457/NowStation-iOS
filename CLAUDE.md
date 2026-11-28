@@ -22,7 +22,7 @@ NowStation/
 ├ App/       진입점. 탑승 중이면 탑승 화면, 아니면 홈(화면이 둘뿐이라 이동 라이브러리 없음)
 ├ Core/      서버 API(연결 실패·404·400·서버 오류 구분), 색·노선 칩(위젯과 같이 씀)
 ├ Station/   홈·역 검색·최근 경로. 상태는 HomeViewModel
-├ Settings/  설정. 모두 앱 안에서: 알림 스위치(AlertSettings: 갈아타기·내릴 역·진동, RideRunner가 따름), 사용법 다시 보기, 문의하기(서버 POST /api/feedback), 개인정보처리방침(WKWebView, 서버 /privacy, 메일 링크는 문의하기로), 라이선스, 버전
+├ Settings/  설정. 모두 앱 안에서: 알림 스위치(AlertSettings: 갈아타기·내릴 역·진동·역마다 조용히, RideRunner가 따름), 사용법 다시 보기, 문의하기(서버 POST /api/feedback), 개인정보처리방침(WKWebView, 서버 /privacy, 메일 링크는 문의하기로), 라이선스, 버전
 ├ Guide/     처음 실행 가이드 4장(+ 봤는지 저장). 홈과 따로 생기고 사라져서(처음 한 번·다시 보기) 따로 둠. 알림·위치 권한은 마지막 장 버튼에서 묻는다
 ├ Schedule/  출발 예약(나갈 시각 전 알림, Android schedule/과 같은 규칙·문구). 앱에 하나인 Reservations가 목록과 로컬 알림을 함께 맞춘다. 반복은 요일마다 반복 알림 하나씩, 한 번짜리는 날짜 알림 하나(iOS는 "알람 및 리마인더" 권한이 없어 처음 저장할 때 알림 권한만 묻는다). 알림이 울려도 앱이 깨지 않아 지난 한 번짜리는 앱이 앞으로 올 때 끈다. 알림 버튼(탑승 시작·5분 뒤 다시)은 AppDelegate가 받아 앱에 넘긴다. 시계판은 입체 순환선(5분 단위). 홈에는 시각순 4개까지, 전체 목록은 "예약" 제목 오른쪽 "전체 N ›"(홈의 NavigationStack으로 push, 홈은 막대 숨김). 줄을 왼쪽으로 밀면 둥근 수정·삭제 버튼(Android와 같은 모양). iOS 18+는 ScrollView 안 DragGesture가 스크롤에 취소돼 UIKit 끌기 인식기(HorizontalPan)를 쓴다. 홈은 앱 전체를 어두운 모드로 두므로 밝은 전체 목록이 떠 있는 동안은 LightChromeKey로 RootView에 알려 밝은 모드로
 └ Ride/      진행 중인 탑승. 화면이 사라져도 계속돼야 해서 앱에 하나인 RideTracker가 갖는다

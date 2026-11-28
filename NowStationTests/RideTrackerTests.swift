@@ -149,4 +149,24 @@ final class BoardedTimeTests: XCTestCase {
         let afternoon = ISO8601DateFormatter().date(from: "2026-11-19T04:43:00Z")! // 서울 13:43
         XCTAssertEqual(RideTexts.boardedTime(afternoon, timeZone: kst), "13:43")
     }
+
+}
+
+/** 가로 화면용 조용한 역 안내를 언제 띄우나. */
+final class StationNoticeTests: XCTestCase {
+    func test_조용한_역_안내는_열차가_역을_떠나_이번_역이_바뀐_순간에만() {
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        func ride(_ status: RideStatus, _ here: String?, alight: Bool = false, id: String = "r1") -> ActiveRide {
+            ActiveRide(origin: "태평", destination: "홍대입구", view: RideView(rideId: id, status: status, thisStation: here, prepareToAlight: alight), online: true, updatedAt: t0, startedAt: t0)
+        }
+        XCTAssertTrue(ActiveRide.stationPassed(before: ride(.atStation, "압구정로데오"), after: ride(.moving, "서울숲")), "압구정로데오를 떠나 서울숲으로")
+        XCTAssertTrue(ActiveRide.stationPassed(before: ride(.waiting, "태평"), after: ride(.moving, "가천대")), "타는 역을 떠남")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.moving, "서울숲"), after: ride(.moving, "서울숲")), "같은 역으로 가는 중 갱신")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.moving, "서울숲"), after: ride(.atStation, "서울숲")), "역에 도착만 함")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.holdingBetween, "서울숲"), after: ride(.moving, "서울숲")), "역 사이 정차 뒤 다시 출발")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.atStation, "서울숲"), after: ride(.moving, "왕십리", alight: true)), "내릴·갈아탈 준비는 소리 있는 알림이 대신")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.stale, nil), after: ride(.moving, "서울숲")), "위치를 모르다가 다시 찾음")
+        XCTAssertFalse(ActiveRide.stationPassed(before: nil, after: ride(.moving, "서울숲")), "탑승 시작")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.atStation, "선릉", id: "r1"), after: ride(.moving, "역삼", id: "r2")), "새 탑승")
+    }
 }

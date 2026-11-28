@@ -29,6 +29,8 @@ struct SettingsView: View {
                             toggle("내릴 역 알림", "내릴 역 한 정거장 전에 알려 줘요", $prefs.alight)
                             divider
                             toggle("진동", "위 알림 때 진동", $prefs.vibrate, enabled: prefs.transfer || prefs.alight)
+                            divider
+                            toggle("역마다 조용히 알림", "역을 떠날 때마다 소리·진동 없이 잠깐 보여 줘요(가로로 영상을 볼 때)", $prefs.station)
                         }
                         Text("잠금화면·다이나믹 아일랜드의 현재역 표시는 탑승을 끝내면 사라져요.")
                             .font(.system(size: 12)).foregroundStyle(Color.muted).padding(.horizontal, 4)

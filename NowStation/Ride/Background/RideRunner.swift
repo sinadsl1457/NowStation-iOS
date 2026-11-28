@@ -21,6 +21,7 @@ final class RideRunner: NSObject {
     private let motionQueue = OperationQueue()
     private var detector = MotionDetector()
     private var refreshTask: Task<Void, Never>?
+    private var stationDismiss: Task<Void, Never>?
     private var activity: Activity<RideActivityAttributes>?
 
     private static let refreshSeconds: UInt64 = 5
@@ -59,6 +60,7 @@ final class RideRunner: NSObject {
             let alert = ActiveRide.alightAlertStarted(before: old, after: new) && prefs.allows(transfer: RideTexts.isTransfer(ride))
             updateActivity(ride, alert: alert)
             if alert { alertAlight(ride, vibrate: prefs.vibrate) }
+            else if prefs.station && ActiveRide.stationPassed(before: old, after: new) { announceStation(ride) }
         default: break
         }
     }
@@ -81,6 +83,8 @@ final class RideRunner: NSObject {
         probe.end()
         refreshTask?.cancel()
         refreshTask = nil
+        stationDismiss?.cancel()
+        UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: [Self.stationNotice])
         motion.stopDeviceMotionUpdates()
         letSleep()
         let a = activity
@@ -162,6 +166,25 @@ final class RideRunner: NSObject {
         let request = UNNotificationRequest(identifier: "alight-\(ride.view.rideId)", content: content, trigger: nil)
         UNUserNotificationCenter.current().add(request)
     }
+
+    /** 역을 떠날 때 토스트처럼: 소리 없이 배너만, 2.5초 뒤 지운다(개발자 결정: 5초는 길다). 같은 이름으로 덮어써 알림 센터에 쌓이지 않는다. */
+    private func announceStation(_ ride: ActiveRide) {
+        let content = UNMutableNotificationContent()
+        content.title = RideTexts.title(ride)
+        content.body = RideTexts.remaining(ride) ?? RideTexts.detail(ride)
+        content.sound = nil
+        content.threadIdentifier = Self.stationNotice
+        let center = UNUserNotificationCenter.current()
+        center.add(UNNotificationRequest(identifier: Self.stationNotice, content: content, trigger: nil))
+        stationDismiss?.cancel()
+        stationDismiss = Task {
+            try? await Task.sleep(for: .milliseconds(2500))
+            guard !Task.isCancelled else { return }
+            center.removeDeliveredNotifications(withIdentifiers: [Self.stationNotice])
+        }
+    }
+
+    static let stationNotice = "station"
 }
 
 extension RideRunner: CLLocationManagerDelegate {

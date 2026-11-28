@@ -146,6 +146,15 @@ struct ActiveRide: Equatable {
         guard let before else { return true }
         return !before.view.prepareToAlight || before.view.rideId != after.view.rideId
     }
+
+    /**
+     * 조용한 역 안내(가로로 영상을 볼 때 다이나믹 아일랜드가 안 보여서, 개발자 결정): 열차가 역을 떠나 이번 역이 바뀐 순간.
+     * 내릴·갈아탈 준비가 켜지는 때는 소리 있는 알림이 대신하고, 위치를 모르다가 다시 찾은 때는 떠난 순간이 아니라 뺀다. Android와 같은 규칙.
+     */
+    static func stationPassed(before: ActiveRide?, after: ActiveRide?) -> Bool {
+        guard let b = before?.view, let a = after?.view, let here = a.thisStation, let was = b.thisStation else { return false }
+        return a.rideId == b.rideId && a.status == .moving && !a.prepareToAlight && here != was
+    }
 }
 
 protocol RideRepository {

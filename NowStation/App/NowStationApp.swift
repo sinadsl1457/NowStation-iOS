@@ -133,6 +133,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        // 조용한 역 안내는 앱 화면을 보고 있으면 띄우지 않는다(탑승 화면이 이미 보여 줌)
+        notification.request.identifier == RideRunner.stationNotice ? [] : [.banner, .sound]
     }
 }
