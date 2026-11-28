@@ -5,7 +5,7 @@ enum RideTexts {
     static func title(_ ride: ActiveRide) -> String {
         let v = ride.view
         if v.status == .arrived { return "\(v.thisStation ?? "") 도착" }
-        // 한 정거장 전부터 켜지므로 이번 역이 아니라 구간 끝(내릴·갈아탈 역) 이름으로
+        // 서버가 내릴·갈아탈 역 바로 앞 역을 떠나면 켠다. 이름은 구간 끝(내릴·갈아탈 역)으로
         if v.prepareToAlight, let s = v.target ?? v.thisStation { return isTransfer(ride) ? "곧 \(s), 갈아탈 준비하세요" : "곧 \(s), 내릴 준비하세요" }
         if v.status == .waiting { return "\(v.thisStation ?? ride.origin)역에서 기다리는 중" }
         if v.status == .stale || v.thisStation == nil { return "위치 확인 중" }
@@ -57,7 +57,7 @@ enum RideTexts {
     static func remaining(_ ride: ActiveRide) -> String? {
         guard let dest = ride.destination ?? ride.view.target, let n = ride.view.totalRemainingStops ?? ride.view.remainingStops else { return nil }
         let name = ride.view.totalRemainingStops != nil ? dest : (ride.view.target ?? dest)
-        return n == 0 ? "이번 역이 \(name)이에요" : "\(name)까지 \(n)정거장"
+        return n == 0 ? "이번 역에서 내려요" : "\(name)까지 \(n)정거장"
     }
 
     /** 노선도 위 열차의 그 역에서의 상태: 공공 데이터 그대로라 위쪽 "이번 정거장"(다가오는 역)과 헷갈리지 않게 적는다. */
