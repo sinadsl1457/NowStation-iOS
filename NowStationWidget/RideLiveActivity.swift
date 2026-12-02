@@ -48,6 +48,9 @@ struct RideLiveActivity: Widget {
                 Image(systemName: s.prepareToAlight ? "flag.fill" : "tram.fill")
                     .foregroundStyle(s.prepareToAlight ? Color.yellow : Color.line(s.line))
             }
+            // 펼친 모양의 왼쪽 위·아래는 크게 둥글어서 기본 여백으로는 노선 점과 아랫줄 첫 글자가 잘렸다(2026-11-27·12-02 실기기, 개발자 제보)
+            .contentMargins(.horizontal, 28, for: .expanded)
+            .contentMargins(.bottom, 18, for: .expanded)
         }
     }
 }
