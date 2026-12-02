@@ -72,6 +72,14 @@ final class RideTrackerTests: XCTestCase {
         XCTAssertEqual(RideTexts.title(ride(RideView(rideId: "r", status: .moving, thisStation: "강남", prepareToAlight: true, target: "강남"))), "곧 강남, 내릴 준비하세요")
     }
 
+    func test_잠금화면_알림_제목은_열차가_앞_역에_서_있어도_내릴_역_이름() {
+        // 센서를 끈 뒤 서버는 열차가 내릴 역 바로 앞 역(서울숲)에 서면 내릴 준비를 켠다. 이번 역 이름을 쓰면 "곧 서울숲"이 된다
+        let v = RideView(rideId: "r", status: .atStation, line: "수인분당선", thisStation: "서울숲", nextStation: "왕십리", prepareToAlight: true, target: "왕십리")
+        let ride = ActiveRide(origin: "태평", destination: "왕십리", view: v, online: true, updatedAt: t0, startedAt: t0)
+        XCTAssertEqual(RideTexts.alertTitle(ride), "곧 왕십리")
+        XCTAssertEqual(RideTexts.title(ride), "곧 왕십리, 내릴 준비하세요")
+    }
+
     func test_남은_정거장은_늘_최종_목적지까지_환승은_한_정거장_전_띠로만() {
         let legs = [RideLeg(line: "수인분당선", from: "태평", to: "선릉"), RideLeg(line: "2호선", from: "선릉", to: "강남")]
         func ride(_ v: RideView) -> ActiveRide { ActiveRide(origin: "태평", destination: "강남", view: v, online: true, updatedAt: t0, startedAt: t0) }

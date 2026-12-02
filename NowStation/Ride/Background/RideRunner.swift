@@ -26,6 +26,7 @@ final class RideRunner: NSObject {
 
     private static let refreshSeconds: UInt64 = 5
     private static let gravity = 9.80665
+    private static let useMotion = false
 
     init(tracker: RideTracker, probe: SensorDriftProbe) {
         self.tracker = tracker
@@ -68,7 +69,9 @@ final class RideRunner: NSObject {
     private func begin(_ ride: ActiveRide) {
         probe.begin()
         keepAwake()
-        startMotion()
+        // 센서는 꺼 둔다(개발자 결정 2026-12-02): 붐비는 열차에서 앉아 영상을 보니 출발 16번 중 맞게 잡은 게 없고 틀린 출발 2번.
+        // 서버도 움직임을 판단에 쓰지 않는다(RideRules.useMotion). 감지 코드와 테스트는 다시 시도할 때를 위해 남긴다
+        if Self.useMotion { startMotion() }
         refreshTask?.cancel()
         refreshTask = Task { [weak self] in
             while !Task.isCancelled {
@@ -146,7 +149,7 @@ final class RideRunner: NSObject {
         Task {
             if alert {
                 // 잠금화면이 켜지며 알림처럼 보인다(APNs 없이 앱이 직접 갱신)
-                let config = AlertConfiguration(title: "곧 \(ride.view.thisStation ?? "")",
+                let config = AlertConfiguration(title: "\(RideTexts.alertTitle(ride))",
                                                 body: RideTexts.isTransfer(ride) ? "갈아탈 준비하세요" : "내릴 준비하세요", sound: .default)
                 await activity.update(content, alertConfiguration: config)
             } else {

@@ -2,10 +2,13 @@ import Foundation
 
 /** 화면과 잠금화면(Live Activity)이 같은 문구를 쓰도록 한곳에 둔다. Android RideTexts와 같은 문구. */
 enum RideTexts {
+    /** 잠금화면을 켜는 내릴·갈아탈 알림 제목. 열차가 아직 앞 역에 서 있을 때도 켜지므로 이번 역이 아니라 구간 끝 이름. */
+    static func alertTitle(_ ride: ActiveRide) -> String { "곧 \(ride.view.target ?? ride.view.thisStation ?? "")" }
+
     static func title(_ ride: ActiveRide) -> String {
         let v = ride.view
         if v.status == .arrived { return "\(v.thisStation ?? "") 도착" }
-        // 서버가 내릴·갈아탈 역 바로 앞 역을 떠나면 켠다. 이름은 구간 끝(내릴·갈아탈 역)으로
+        // 서버가 열차가 내릴·갈아탈 역 바로 앞 역에 서면 켠다. 이름은 구간 끝(내릴·갈아탈 역)으로
         if v.prepareToAlight, let s = v.target ?? v.thisStation { return isTransfer(ride) ? "곧 \(s), 갈아탈 준비하세요" : "곧 \(s), 내릴 준비하세요" }
         if v.status == .waiting { return "\(v.thisStation ?? ride.origin)역에서 기다리는 중" }
         if v.status == .stale || v.thisStation == nil { return "위치 확인 중" }
