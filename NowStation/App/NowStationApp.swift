@@ -15,7 +15,7 @@ final class AppModel {
         let api = APIClient()
         tracker = RideTracker(repository: RemoteRideRepository(api: api))
         runner = RideRunner(tracker: tracker, probe: probe)
-        home = HomeViewModel(stations: RemoteStationRepository(api: api), tracker: tracker, recentStore: DefaultsRecentRouteStore())
+        home = HomeViewModel(stations: RemoteStationRepository(api: api), tracker: tracker, recentStore: DefaultsRecentRouteStore(), location: DeviceCurrentLocation())
     }
 }
 
@@ -69,6 +69,8 @@ struct RootView: View {
                             GuideStore.markSeen()
                             withAnimation(.easeOut(duration: 0.3)) { showGuide = false }
                             askPermissions()
+                            // 위치를 허용하면 켤 때처럼 타는 역을 조용히 채운다
+                            Task { await home.fillFromLocation(ask: true) }
                         }
                         .transition(.move(edge: .bottom))
                     }

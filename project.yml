@@ -45,7 +45,7 @@ targets:
           NSAllowsLocalNetworking: true
         # 탑승 중 앱이 잠들지 않게 위치 갱신을 켜 둔다(지하라 위치 값은 쓰지 않는다). APNs 없이 혼자 쓰는 빌드라서
         UIBackgroundModes: [location]
-        NSLocationWhenInUseUsageDescription: 화면을 꺼도 탑승을 계속 따라가려면 필요해요. 위치 값은 쓰지 않아요.
+        NSLocationWhenInUseUsageDescription: 가까운 역을 타는 역으로 채우고, 화면을 꺼도 탑승을 계속 따라가는 데 써요. 위치 값은 폰 밖으로 보내지 않아요.
         NSMotionUsageDescription: 열차가 출발하고 멈추는 순간을 폰 움직임으로 알아내요.
         NSSupportsLiveActivities: true
     dependencies:

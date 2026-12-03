@@ -93,12 +93,12 @@ struct GuideView: View {
                     Button {
                         if last { onDone() } else { withAnimation { page = current + 1 } }
                     } label: {
-                        Text(last ? "알림 허용하고 시작하기" : "다음")
+                        Text(last ? "허용하고 시작하기" : "다음")
                             .font(.system(size: 17, weight: .bold)).foregroundStyle(.white)
                             .frame(maxWidth: .infinity, minHeight: 56)
                             .background(Color.brand, in: RoundedRectangle(cornerRadius: 16))
                     }
-                    Text(last ? "알림을 허용해야 잠금화면 표시와 진동 알림을 받아요" : " ")
+                    Text(last ? "알림은 잠금화면 표시와 진동에, 위치는 가까운 역을 고르는 데만 써요" : " ")
                         .font(.caption).foregroundStyle(Color.muted)
                 }
                 .padding(.horizontal, 28).padding(.bottom, 12)

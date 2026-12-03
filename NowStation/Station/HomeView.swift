@@ -32,6 +32,13 @@ struct HomeView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+        .overlay(alignment: .bottom) {
+            if let notice = vm.notice {
+                NoticeBar(notice: notice) { vm.notice = nil }
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: vm.notice)
         .alert(vm.message ?? "", isPresented: Binding(get: { vm.message != nil }, set: { if !$0 { vm.message = nil } })) {
             Button("확인", role: .cancel) {}
         }
@@ -164,7 +171,9 @@ struct HomeRouteCard: View {
         VStack(spacing: 0) {
             HStack(spacing: 4) {
                 VStack(spacing: 0) {
-                    StationField(label: "타는 역", station: vm.origin, filled: true) { vm.edit(.origin) }
+                    StationField(label: "타는 역", station: vm.origin, filled: true,
+                                 note: vm.originMeters.map { "내 위치에서 \($0)m" },
+                                 labelAction: AnyView(LocateChip(locating: vm.locating, enabled: !vm.isStarting) { Task { await vm.locate() } })) { vm.edit(.origin) }
                     HStack(spacing: 14) {
                         Rectangle().fill(Color(hex: 0xB8C3D9)).frame(width: 2, height: 14).padding(.horizontal, 5)
                         Rectangle().fill(Color(hex: 0xEEF1F6)).frame(height: 1)
@@ -223,6 +232,8 @@ private struct StationField: View {
     let label: String
     let station: Station?
     let filled: Bool
+    var note: String? = nil
+    var labelAction: AnyView? = nil
     let onTap: () -> Void
 
     var body: some View {
@@ -232,11 +243,19 @@ private struct StationField: View {
             }
             .frame(width: 12, height: 12)
             VStack(alignment: .leading, spacing: 2) {
-                Text(label).font(.caption.weight(.medium)).foregroundStyle(Color.muted).lineLimit(1).fixedSize()
+                HStack(spacing: 8) {
+                    Text(label).font(.caption.weight(.medium)).foregroundStyle(Color.muted).lineLimit(1).fixedSize()
+                    labelAction
+                }
                 Text(station?.name ?? "고르기")
                     .font(.system(size: 19, weight: station == nil ? .regular : .bold))
                     .foregroundStyle(station == nil ? Color.muted : Color.ink)
                     .lineLimit(1)
+                if let note {
+                    Label(note, systemImage: "location.fill")
+                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.brand)
+                        .labelStyle(TightLabel())
+                }
             }
             .layoutPriority(1)
             Spacer(minLength: 8)
@@ -246,6 +265,82 @@ private struct StationField: View {
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
     }
+}
+
+/** 타는 역 이름표 옆 "내 위치": 누르면 지금 위치에서 가까운 역으로(바꾸기 버튼과 겹치지 않게 이름표 줄에 둠). Android와 같은 모양. */
+private struct LocateChip: View {
+    let locating: Bool
+    let enabled: Bool
+    let onTap: () -> Void
+
+    var body: some View {
+        Button(action: onTap) {
+            HStack(spacing: 4) {
+                if locating {
+                    ProgressView().controlSize(.mini).tint(Color.brand).frame(width: 12, height: 12)
+                } else {
+                    Image(systemName: "location.circle").font(.system(size: 12, weight: .semibold))
+                }
+                Text(locating ? "찾는 중" : "내 위치").font(.system(size: 12, weight: .bold))
+            }
+            .foregroundStyle(Color.brand)
+            .padding(.horizontal, 8).padding(.vertical, 3)
+            .background(Color.brandTint, in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled || locating)
+        .accessibilityLabel(locating ? "내 위치 찾는 중" : "내 위치에서 가까운 역으로")
+    }
+}
+
+/** 아이콘과 글자 사이를 좁게. */
+private struct TightLabel: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 3) { configuration.icon.font(.system(size: 10)); configuration.title }
+    }
+}
+
+/** 위치 버튼 결과를 아래에 잠깐(권한 안내는 "설정 열기"를 누를 시간을 더 준다). */
+private struct NoticeBar: View {
+    let notice: HomeNotice
+    let onDismiss: () -> Void
+    @Environment(\.openURL) private var openURL
+
+    var body: some View {
+        HStack {
+            Text(text).font(.system(size: 14, weight: .semibold)).foregroundStyle(.white)
+            Spacer(minLength: 8)
+            if notice == .needPermission {
+                Button("설정 열기") {
+                    onDismiss()
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                }
+                .font(.system(size: 14, weight: .bold)).foregroundStyle(Color(hex: 0x8FB2FF))
+            }
+        }
+        .padding(.horizontal, 16).frame(minHeight: 48)
+        .background(Color(hex: 0x1F2638), in: RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 16).padding(.bottom, 8)
+        .task(id: notice) {
+            try? await Task.sleep(nanoseconds: notice == .needPermission ? 6_000_000_000 : 3_000_000_000)
+            if !Task.isCancelled { onDismiss() }
+        }
+    }
+
+    private var text: String {
+        switch notice {
+        case .moved(let name): return "타는 역을 \(withRo(name)) 바꿨어요"
+        case .noneNearby: return "1km 안에 지원하는 역이 없어요"
+        case .needPermission: return "위치를 쓰려면 권한이 필요해요"
+        }
+    }
+}
+
+/** 역 이름 + 로/으로(받침이 없거나 ㄹ이면 "로": 홍대입구로·서울로, 그 밖은 "으로": 태평으로). */
+func withRo(_ name: String) -> String {
+    guard let last = name.unicodeScalars.last, (0xAC00...0xD7A3).contains(last.value) else { return name + "로" }
+    let jong = (last.value - 0xAC00) % 28
+    return name + (jong == 0 || jong == 8 ? "로" : "으로")
 }
 
 private struct SectionTitle: View {

@@ -4,11 +4,20 @@ import Foundation
 struct Station: Equatable, Hashable, Codable {
     var name: String
     var lines: [String]
+    /** 가까운 역 고르기용 좌표. 예전 서버·저장된 최근 경로에는 없다. */
+    var lat: Double? = nil
+    var lon: Double? = nil
 }
 
 protocol StationRepository {
     func search(_ query: String) async throws -> [Station]
     func lines() async throws -> [String]
+    /** 좌표가 있는 전체 역(가까운 역 고르기). */
+    func all() async throws -> [Station]
+}
+
+extension StationRepository {
+    func all() async throws -> [Station] { [] }
 }
 
 struct RemoteStationRepository: StationRepository {
@@ -20,6 +29,10 @@ struct RemoteStationRepository: StationRepository {
 
     func lines() async throws -> [String] {
         try await api.get("api/lines")
+    }
+
+    func all() async throws -> [Station] {
+        try await api.get("api/stations", query: [URLQueryItem(name: "query", value: ""), URLQueryItem(name: "limit", value: "500")])
     }
 }
 

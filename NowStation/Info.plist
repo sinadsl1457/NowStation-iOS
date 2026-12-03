@@ -28,7 +28,7 @@
 		<true/>
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>화면을 꺼도 탑승을 계속 따라가려면 필요해요. 위치 값은 쓰지 않아요.</string>
+	<string>가까운 역을 타는 역으로 채우고, 화면을 꺼도 탑승을 계속 따라가는 데 써요. 위치 값은 폰 밖으로 보내지 않아요.</string>
 	<key>NSMotionUsageDescription</key>
 	<string>열차가 출발하고 멈추는 순간을 폰 움직임으로 알아내요.</string>
 	<key>NSSupportsLiveActivities</key>

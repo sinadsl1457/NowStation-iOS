@@ -1,6 +1,13 @@
 import Foundation
 import Observation
 
+/** 위치 버튼을 누른 결과. 화면 아래에 잠깐 띄운다(켤 때 자동으로 찾을 때는 띄우지 않음: 집이 역에서 멀면 매번 뜨게 됨). */
+enum HomeNotice: Equatable {
+    case moved(String)
+    case noneNearby
+    case needPermission
+}
+
 /** 지금 고르는 칸: 타는 역 또는 내릴 역(둘 다 골라야 시작). */
 enum PickTarget { case origin, destination }
 
@@ -19,6 +26,11 @@ final class HomeViewModel {
     private(set) var lines: [String] = []
     private(set) var isStarting = false
     var message: String?
+    /** 타는 역을 내 위치로 채웠으면 그 역까지 거리(m). 직접 고르면 지운다. */
+    private(set) var originMeters: Int?
+    /** 위치 버튼으로 찾는 중. */
+    private(set) var locating = false
+    var notice: HomeNotice?
 
     /** 같은 역을 두 칸에 고름(바꾸기·다시 고르다 생김). 시작하지 않고 카드에 알린다. */
     var sameStation: Bool { origin != nil && origin?.name == destination?.name }
@@ -29,18 +41,24 @@ final class HomeViewModel {
     @ObservationIgnored private let stations: StationRepository
     @ObservationIgnored private let tracker: RideTracker
     @ObservationIgnored private let recentStore: RecentRouteStore
+    @ObservationIgnored private let location: CurrentLocation
     @ObservationIgnored private var searchTask: Task<Void, Never>?
+    /** 좌표가 있는 전체 역. 처음 위치를 찾을 때 한 번 받는다. */
+    @ObservationIgnored private var allStations: [Station]?
     /** 탑승 시작에 성공하면(권한 요청 등). */
     @ObservationIgnored var onStarted: (() -> Void)?
 
-    init(stations: StationRepository, tracker: RideTracker, recentStore: RecentRouteStore) {
+    init(stations: StationRepository, tracker: RideTracker, recentStore: RecentRouteStore, location: CurrentLocation = NoCurrentLocation()) {
         self.stations = stations
         self.tracker = tracker
         self.recentStore = recentStore
+        self.location = location
         recent = recentStore.load()
     }
 
     func load() async {
+        // 앱을 켜면 내 위치에서 가까운 역을 타는 역으로(개발자 요청)
+        Task { await fillFromLocation(ask: false) }
         await search("")
         if let l = try? await stations.lines() { lines = l }
     }
@@ -59,7 +77,9 @@ final class HomeViewModel {
     /** 고르면 검색을 닫고 홈으로. 내릴 역은 선택이라 자동으로 열지 않는다. */
     func pick(_ station: Station) {
         switch target {
-        case .origin: origin = station
+        case .origin:
+            origin = station
+            originMeters = nil
         case .destination: destination = station
         }
         closeSearch()
@@ -79,7 +99,51 @@ final class HomeViewModel {
     }
 
     /** 타는 역과 내릴 역을 바꾼다(태평 → 강남으로 출근했으면 퇴근길은 강남 → 태평). */
-    func swap() { (origin, destination) = (destination, origin) }
+    func swap() {
+        (origin, destination) = (destination, origin)
+        originMeters = nil
+    }
+
+    /**
+     * 켤 때·가이드에서 위치를 허용한 뒤: 타는 역이 비어 있을 때만 채우고, 못 찾으면 조용히 비워 둔다.
+     * [ask]는 가이드 마지막 장처럼 권한을 물어도 되는 때만.
+     */
+    func fillFromLocation(ask: Bool) async {
+        guard case .found(let near) = await nearby(ask: ask), origin == nil else { return }
+        origin = near.station
+        originMeters = near.meters
+    }
+
+    /** 위치 버튼: 지금 있는 곳에서 가장 가까운 역으로 타는 역만 바꾼다(홍대에 와서 누르면 홍대입구, 내릴 역은 그대로). */
+    func locate() async {
+        guard !locating, !isStarting else { return }
+        locating = true
+        notice = nil
+        defer { locating = false }
+        switch await nearby(ask: true) {
+        case .found(let near):
+            origin = near.station
+            originMeters = near.meters
+            notice = .moved(near.station.name)
+        case .noPermission: notice = .needPermission
+        case .far: notice = .noneNearby
+        case .failed: message = "위치를 찾지 못했어요. 잠시 후 다시 눌러 주세요"
+        }
+    }
+
+    private enum Nearby { case found(NearbyStation), noPermission, far, failed }
+
+    private func nearby(ask: Bool) async -> Nearby {
+        let here: (lat: Double, lon: Double)
+        switch await location.get(ask: ask) {
+        case .located(let lat, let lon): here = (lat, lon)
+        case .noPermission: return .noPermission
+        case .unavailable: return .failed
+        }
+        if allStations == nil { allStations = try? await stations.all() }
+        guard let list = allStations else { return .failed }
+        return NearbyStation.find(list, lat: here.lat, lon: here.lon).map { .found($0) } ?? .far
+    }
 
     /**
      * 최근 경로를 누르면 칸에 채우기만 한다. 시작은 사용자가 누른다(사용자 피드백: 바로 출발하면 예상과 다르고,
@@ -87,6 +151,7 @@ final class HomeViewModel {
      */
     func useRecent(_ route: RecentRoute) {
         guard !isStarting else { return }
+        originMeters = nil
         origin = route.origin
         destination = route.destination
     }
@@ -95,6 +160,7 @@ final class HomeViewModel {
     func startRoute(origin: Station, destination: Station) async {
         guard !isStarting else { return }
         searching = false
+        originMeters = nil
         self.origin = origin
         self.destination = destination
         await start()
@@ -110,6 +176,7 @@ final class HomeViewModel {
             recentStore.save(recent)
             self.origin = nil
             self.destination = nil
+            originMeters = nil
             onStarted?()
         } catch {
             message = Self.message(of: error)
