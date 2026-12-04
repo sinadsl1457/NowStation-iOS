@@ -182,4 +182,24 @@ final class StationNoticeTests: XCTestCase {
         func withLegs(_ r: ActiveRide) -> ActiveRide { var r = r; r.view.legs = legs; return r }
         XCTAssertFalse(ActiveRide.stationPassed(before: withLegs(ride(.atStation, "상왕십리")), after: withLegs(ride(.moving, "왕십리"))), "갈아탈 역으로 다가오는 다음 구간 열차")
     }
+
+    func test_골라_둔_열차가_타는_역보다_더_뒤에_있으면_조용한_역_안내를_띄우지_않는다() {
+        // 태평에서 시작했는데 골라 둔 열차가 야탑에 있었다: 열차가 모란으로 넘어가면 승강장에 서 있는데 "이번 역 모란"이 떴다
+        let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+        let legs = [
+            RideLeg(line: "수인분당선", from: "태평", to: "선릉", stations: ["태평", "가천대", "복정", "수서", "대모산입구", "개포동", "구룡", "도곡", "한티", "선릉"]),
+            RideLeg(line: "2호선", from: "선릉", to: "강남", stations: ["선릉", "역삼", "강남"]),
+        ]
+        func ride(_ status: RideStatus, _ here: String, _ line: String) -> ActiveRide {
+            var view = RideView(rideId: "r1", status: status, thisStation: here, prepareToAlight: false)
+            view.line = line
+            view.legs = legs
+            return ActiveRide(origin: "태평", destination: "강남", view: view, online: true, updatedAt: t0, startedAt: t0)
+        }
+
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.atStation, "야탑", "수인분당선"), after: ride(.moving, "모란", "수인분당선")), "타는 역보다 뒤(야탑 → 모란)")
+        XCTAssertFalse(ActiveRide.stationPassed(before: ride(.atStation, "종합운동장", "2호선"), after: ride(.moving, "삼성", "2호선")), "갈아탈 역보다 뒤(종합운동장 → 삼성)")
+        XCTAssertTrue(ActiveRide.stationPassed(before: ride(.atStation, "태평", "수인분당선"), after: ride(.moving, "가천대", "수인분당선")), "탄 뒤(태평 → 가천대)")
+        XCTAssertTrue(ActiveRide.stationPassed(before: ride(.atStation, "선릉", "2호선"), after: ride(.moving, "역삼", "2호선")), "갈아탄 뒤(선릉 → 역삼)")
+    }
 }

@@ -154,7 +154,10 @@ struct ActiveRide: Equatable {
     static func stationPassed(before: ActiveRide?, after: ActiveRide?) -> Bool {
         guard let b = before?.view, let a = after?.view, let here = a.thisStation, let was = b.thisStation else { return false }
         // 골라 둔 열차가 타는 역·갈아탈 역으로 다가오는 중이면 사람은 아직 승강장에 있다(에뮬레이터 재생에서 탑승 전에 "이번 역 태평"이 떴다)
-        let boarding = here == after?.origin || a.legs.contains { $0.from == here }
+        // 타는 역보다 더 뒤에 있는 열차(야탑 → 모란)도 마찬가지라, 이번 역이 지금 구간의 역 목록에 없으면 아직 타기 전이다(2026-12-04)
+        let leg = a.legs.first { $0.line == a.line }
+        let beforeBoard = leg.map { !$0.stations.isEmpty && !$0.stations.contains(here) } ?? false
+        let boarding = here == after?.origin || a.legs.contains { $0.from == here } || beforeBoard
         return a.rideId == b.rideId && a.status == .moving && !a.prepareToAlight && !boarding && here != was
     }
 }
