@@ -102,8 +102,10 @@ enum RideTexts {
     static func banner(_ ride: ActiveRide) -> String {
         let v = ride.view
         if v.prepareToAlight, let target = v.target, v.thisStation != target {
-            let nextLine = v.legs.first(where: { $0.from == target })?.line ?? "다음 노선"
-            return isTransfer(ride) ? "다음 역 \(target) · \(nextLine)으로 갈아타세요" : "다음 역 \(target), 내릴 준비하세요"
+            guard isTransfer(ride) else { return "다음 역 \(target), 내릴 준비하세요" }
+            // 구간에 그 역에서 시작하는 것이 없으면 같은 노선 다음 열차로 갈아타는 것(신도림행 → 대림, 서버 ShortTurns)
+            guard let nextLine = v.legs.first(where: { $0.from == target })?.line else { return "다음 역 \(target)에서 내려 다음 열차로 갈아타세요" }
+            return "다음 역 \(target) · \(nextLine)으로 갈아타세요"
         }
         guard let no = v.trainNo else { return "탄 열차를 아래 노선도에서 골라 주세요" }
         if v.notice == .transfer {

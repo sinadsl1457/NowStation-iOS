@@ -89,6 +89,14 @@ final class RideTrackerTests: XCTestCase {
         XCTAssertEqual(RideTexts.banner(ride(near)), "다음 역 선릉 · 2호선으로 갈아타세요")
     }
 
+    func test_신도림행에서_대림에_내려_갈아탈_때는_노선_대신_다음_열차라고_말한다() {
+        // 서버는 신도림행이면 갈아탈 역을 대림으로 준다(구간에는 대림에서 시작하는 것이 없다)
+        let v = RideView(rideId: "r", status: .atStation, line: "2호선", thisStation: "구로디지털단지", nextStation: "대림", prepareToAlight: true,
+                         legs: [RideLeg(line: "2호선", from: "선릉", to: "합정")], target: "대림")
+        let ride = ActiveRide(origin: "선릉", destination: "합정", view: v, online: true, updatedAt: t0, startedAt: t0)
+        XCTAssertEqual(RideTexts.banner(ride), "다음 역 대림에서 내려 다음 열차로 갈아타세요")
+    }
+
     func test_서버_응답의_구간과_열차를_읽는다() throws {
         let json = #"{"rideId":"r1","status":"MOVING","line":"수인분당선","thisStation":"수서","nextStation":"대모산입구","prepareToAlight":false,"legs":[{"line":"수인분당선","from":"태평","to":"선릉"},{"line":"2호선","from":"선릉","to":"강남"}],"trainNo":"6206","target":"선릉","remainingStops":6,"notice":"TRANSFER"}"#
         let v = try JSONDecoder().decode(RideView.self, from: Data(json.utf8))
